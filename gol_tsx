@@ -1,0 +1,585 @@
+// 'use client';
+
+// import { useState, useEffect } from 'react';
+
+// export default function Gol() {
+//   // TEXT → SPEECH (TTS)
+//   const [text, setText] = useState('Сайн байна уу? Энэ бол Монгол хэлээр уншиж буй жишээ юм.');
+//   const [voices, setVoices] = useState<SpeechSynthesisVoice[]>([]);
+//   const [selectedVoice, setSelectedVoice] = useState<SpeechSynthesisVoice | null>(null);
+//   const [rate, setRate] = useState(1);
+//   const [pitch, setPitch] = useState(1);
+//   const [isSpeaking, setIsSpeaking] = useState(false);
+
+//   // SPEECH → COMMAND (STT)
+//   const [isRecording, setIsRecording] = useState(false);
+//   const [recognition, setRecognition] = useState<any>(null);
+//   const [command, setCommand] = useState('');
+//   const [activeDiv, setActiveDiv] = useState<string | null>(null);
+
+//   // --- VOICE LOAD ---
+//   useEffect(() => {
+//     const loadVoices = () => {
+//       const availableVoices = window.speechSynthesis.getVoices();
+//       setVoices(availableVoices);
+//       const mongolianVoice = availableVoices.find(v =>
+//         v.lang.includes('mn') || v.name.toLowerCase().includes('mongolian')
+//       );
+//       if (mongolianVoice) setSelectedVoice(mongolianVoice);
+//     };
+//     loadVoices();
+//     window.speechSynthesis.onvoiceschanged = loadVoices;
+//     return () => {
+//       window.speechSynthesis.onvoiceschanged = null;
+//     };
+//   }, []);
+
+//   // --- SPEAK ---
+//   const speak = () => {
+//     if (!text.trim()) return;
+//     window.speechSynthesis.cancel();
+
+//     const utterance = new SpeechSynthesisUtterance(text);
+//     if (selectedVoice) utterance.voice = selectedVoice;
+//     utterance.rate = rate;
+//     utterance.pitch = pitch;
+//     utterance.lang = 'mn-MN';
+//     utterance.onstart = () => setIsSpeaking(true);
+//     utterance.onend = () => setIsSpeaking(false);
+//     utterance.onerror = () => setIsSpeaking(false);
+//     window.speechSynthesis.speak(utterance);
+//   };
+
+//   const stop = () => {
+//     window.speechSynthesis.cancel();
+//     setIsSpeaking(false);
+//   };
+
+//   // --- 🎙️ SPEECH TO TEXT + COMMAND ---
+//   const startRecording = () => {
+//     if (!('webkitSpeechRecognition' in window)) {
+//       alert('Таны браузер дуу танихыг дэмжихгүй байна (Chrome ашиглана уу).');
+//       return;
+//     }
+
+//     const SpeechRecognition = (window as any).webkitSpeechRecognition;
+//     const recog = new SpeechRecognition();
+//     recog.lang = 'mn-MN';
+//     recog.continuous = true;
+//     recog.interimResults = false;
+
+//     recog.onstart = () => setIsRecording(true);
+//     recog.onerror = () => setIsRecording(false);
+//     recog.onend = () => setIsRecording(false);
+
+//     recog.onresult = (event: any) => {
+//       const transcript = event.results[event.results.length - 1][0].transcript.trim().toLowerCase();
+//       console.log('🎙️ Танисан:', transcript);
+//       setCommand(transcript);
+//       setText(transcript); // Танисан үгийг textarea-д бичнэ
+//       handleCommand(transcript);
+//     };
+
+//     recog.start();
+//     setRecognition(recog);
+//   };
+
+//   const stopRecording = () => {
+//     if (recognition) recognition.stop();
+//     setIsRecording(false);
+//   };
+
+//   // --- COMMAND HANDLER ---
+//   // 🎙️ COMMAND HANDLER
+//   const handleCommand = (cmd: string) => {
+//     const words = cmd.trim().toLowerCase().split(/\s+/); // Үгийг салгах
+//     if (words.length === 0) return;
+
+//     const website = words[words.length - 1]; // Сүүлийн үгийг авна
+    
+//     // Вэбсайтын нэрээс бүтэн URL үүсгэх
+//     let url = '';
+//     if (website.startsWith('http://') || website.startsWith('https://')) {
+//         // Хэрвээ аль хэдийн бүтэн URL бол
+//         url = website;
+//     } else {
+//         // www. нэмж, .com extension нэмэх
+//         url = `https://www.${website}.com`;
+//     }
+
+//     console.log('Website:', website, '→ URL:', url);
+
+//     setActiveDiv(website); // highlight хийх
+//     window.open(url, '_blank'); // Шинэ tab руу нээх
+// };
+
+// // Өөр хувилбар - Тодорхой вэбсайтуудад тусгай боловсруулалт хийх
+//     const handleCommandAdvanced = (cmd: string) => {
+//         const words = cmd.trim().toLowerCase().split(/\s+/);
+//         if (words.length === 0) return;
+
+//         const website = words[words.length - 1];
+        
+//         // Тусгай вэбсайтуудын map
+//         const websiteMap: Record<string, string> = {
+//             'youtube': 'https://www.youtube.com',
+//             'гугл': 'https://www.google.com',
+//             'google': 'https://www.google.com',
+//             'фэйсбүүк': 'https://www.facebook.com',
+//             'facebook': 'https://www.facebook.com',
+//             'твиттер': 'https://www.twitter.com',
+//             'twitter': 'https://www.twitter.com',
+//         };
+
+//         // Хэрвээ map-д байвал тэрийг ашигла, үгүй бол ердийн URL үүсгэ
+//         const url = websiteMap[website] || `https://www.${website}.com`;
+
+//         console.log('Website:', website, '→ URL:', url);
+
+//         setActiveDiv(website);
+//         window.open(url, '_blank');
+//     };
+
+
+
+
+//   return (
+//     <main className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 p-6">
+//       <div className="max-w-5xl mx-auto">
+//         <h1 className="text-4xl font-bold text-center text-indigo-800 mb-8">
+//           🎙️ Монгол TTS + Voice Command System
+//         </h1>
+
+//         {/* 🎤 Recorder */}
+//         <div className="text-center mb-6">
+//           <button
+//             onClick={isRecording ? stopRecording : startRecording}
+//             className={`px-10 py-4 rounded-full font-bold text-lg text-white shadow-lg transition ${
+//               isRecording
+//                 ? 'bg-red-600 hover:bg-red-700'
+//                 : 'bg-indigo-600 hover:bg-indigo-700'
+//             }`}
+//           >
+//             {isRecording ? '⏹️ Бичлэгийг зогсоох' : '🎤 Дуу бичих'}
+//           </button>
+//           <p className="text-gray-600 mt-2">
+//             {isRecording
+//               ? 'Таних горим идэвхтэй...'
+//               : '“YouTube”, “Google”, “Facebook”, “News”, “Weather” гэж хэлээрэй.'}
+//           </p>
+//         </div>
+
+//         {/* 🎧 TEXT AREA */}
+//         <textarea
+//           value={text}
+//           onChange={(e) => setText(e.target.value)}
+//           placeholder="Энд Кирилл эсвэл Монгол бичгээр бичээрэй..."
+//           rows={8}
+//           className="w-full p-5 text-lg resize-y rounded-lg border-2 border-indigo-300 focus:border-indigo-600 outline-none shadow-md"
+//         />
+
+//         {/* 🔈 CONTROL PANEL */}
+//         <div className="grid md:grid-cols-3 gap-6 mt-8 bg-white p-6 rounded-xl shadow-lg">
+//           <div>
+//             <label className="block font-semibold text-gray-700 mb-2">Дуу хоолой</label>
+//             <select
+//               value={selectedVoice?.name || ''}
+//               onChange={(e) => {
+//                 const voice = voices.find(v => v.name === e.target.value);
+//                 setSelectedVoice(voice || null);
+//               }}
+//               className="w-full p-3 border rounded-lg"
+//             >
+//               <option value="">Анхны дуу хоолой</option>
+//               {voices.map((voice) => (
+//                 <option key={voice.name} value={voice.name}>
+//                   {voice.name} ({voice.lang}) {voice.default && '★'}
+//                 </option>
+//               ))}
+//             </select>
+//           </div>
+
+//           <div>
+//             <label className="block font-semibold text-gray-700 mb-2">Хурд: {rate}x</label>
+//             <input
+//               type="range"
+//               min="0.5"
+//               max="2"
+//               step="0.1"
+//               value={rate}
+//               onChange={(e) => setRate(parseFloat(e.target.value))}
+//               className="w-full"
+//             />
+//           </div>
+
+//           <div>
+//             <label className="block font-semibold text-gray-700 mb-2">Өндөр: {pitch}</label>
+//             <input
+//               type="range"
+//               min="0"
+//               max="2"
+//               step="0.1"
+//               value={pitch}
+//               onChange={(e) => setPitch(parseFloat(e.target.value))}
+//               className="w-full"
+//             />
+//           </div>
+//         </div>
+
+//         {/* 🗣️ TTS Buttons */}
+//         <div className="text-center mt-10 space-x-6">
+//           <button
+//             onClick={speak}
+//             disabled={isSpeaking}
+//             className={`px-10 py-4 rounded-full text-white font-bold text-xl transition ${
+//               isSpeaking
+//                 ? 'bg-gray-500 cursor-not-allowed'
+//                 : 'bg-green-600 hover:bg-green-700 shadow-lg'
+//             }`}
+//           >
+//             {isSpeaking ? 'Ярьж байна...' : '🗣️ Унших'}
+//           </button>
+
+//           <button
+//             onClick={stop}
+//             className="px-10 py-4 rounded-full bg-red-600 hover:bg-red-700 text-white font-bold text-xl shadow-lg transition"
+//           >
+//             Зогсоох
+//           </button>
+//         </div>
+
+//         {/* 🧩 5 COMMAND DIVS */}
+//         <div className="grid grid-cols-2 md:grid-cols-3 gap-6 mt-12">
+//           {['youtube', 'google', 'facebook', 'news', 'weather'].map((item) => (
+//             <div
+//               key={item}
+//               className={`p-6 rounded-2xl shadow-md text-2xl font-bold cursor-pointer transition ${
+//                 activeDiv === item
+//                   ? 'bg-indigo-600 text-white scale-105'
+//                   : 'bg-white hover:bg-indigo-100 text-indigo-600'
+//               }`}
+//             >
+//               {item.charAt(0).toUpperCase() + item.slice(1)}
+//             </div>
+//           ))}
+//         </div>
+//       </div>
+//     </main>
+//   );
+// }
+
+
+'use client';
+
+import { useState, useEffect } from 'react';
+
+export default function Gol() {
+  // TEXT → SPEECH (TTS)
+  const [text, setText] = useState('Сайн байна уу? Энэ бол Монгол хэлээр уншиж буй жишээ юм.');
+  const [voices, setVoices] = useState<SpeechSynthesisVoice[]>([]);
+  const [selectedVoice, setSelectedVoice] = useState<SpeechSynthesisVoice | null>(null);
+  const [rate, setRate] = useState(1);
+  const [pitch, setPitch] = useState(1);
+  const [isSpeaking, setIsSpeaking] = useState(false);
+
+  // SPEECH → COMMAND (STT)
+  const [isRecording, setIsRecording] = useState(false);
+  const [recognition, setRecognition] = useState<any>(null);
+  const [command, setCommand] = useState('');
+  const [activeDiv, setActiveDiv] = useState<string | null>(null);
+
+  // --- VOICE LOAD ---
+  useEffect(() => {
+    const loadVoices = () => {
+      const availableVoices = window.speechSynthesis.getVoices();
+      setVoices(availableVoices);
+      const mongolianVoice = availableVoices.find(v =>
+        v.lang.includes('mn') || v.name.toLowerCase().includes('mongolian')
+      );
+      if (mongolianVoice) setSelectedVoice(mongolianVoice);
+    };
+    loadVoices();
+    window.speechSynthesis.onvoiceschanged = loadVoices;
+    return () => {
+      window.speechSynthesis.onvoiceschanged = null;
+    };
+  }, []);
+
+  // --- SPEAK ---
+  const speak = () => {
+    if (!text.trim()) return;
+    window.speechSynthesis.cancel();
+
+    const utterance = new SpeechSynthesisUtterance(text);
+    if (selectedVoice) utterance.voice = selectedVoice;
+    utterance.rate = rate;
+    utterance.pitch = pitch;
+    utterance.lang = 'mn-MN';
+    utterance.onstart = () => setIsSpeaking(true);
+    utterance.onend = () => setIsSpeaking(false);
+    utterance.onerror = () => setIsSpeaking(false);
+    window.speechSynthesis.speak(utterance);
+  };
+
+  const stop = () => {
+    window.speechSynthesis.cancel();
+    setIsSpeaking(false);
+  };
+
+  // --- 🎙️ SPEECH TO TEXT + COMMAND ---
+  const startRecording = () => {
+    if (!('webkitSpeechRecognition' in window)) {
+      alert('Таны браузер дуу танихыг дэмжихгүй байна (Chrome ашиглана уу).');
+      return;
+    }
+
+    const SpeechRecognition = (window as any).webkitSpeechRecognition;
+    const recog = new SpeechRecognition();
+    recog.lang = 'mn-MN';
+    recog.continuous = true;
+    recog.interimResults = false;
+
+    recog.onstart = () => setIsRecording(true);
+    recog.onerror = () => setIsRecording(false);
+    recog.onend = () => setIsRecording(false);
+
+    recog.onresult = (event: any) => {
+      const transcript = event.results[event.results.length - 1][0].transcript.trim().toLowerCase();
+      console.log('🎙️ Танисан:', transcript);
+      setCommand(transcript);
+      setText(transcript);
+      handleCommand(transcript);
+    };
+
+    recog.start();
+    setRecognition(recog);
+  };
+
+  const stopRecording = () => {
+    if (recognition) recognition.stop();
+    setIsRecording(false);
+  };
+
+  // --- 🎯 ДЭВШИЛТЭТ COMMAND HANDLER ---
+  const handleCommand = (cmd: string) => {
+    const lowerCmd = cmd.trim().toLowerCase();
+    
+    // Танигдах вэбсайтуудын жагсаалт
+    const websiteKeywords: Record<string, string> = {
+      // Англи нэр
+      'youtube': 'https://www.youtube.com',
+      'google': 'https://www.google.com',
+      'facebook': 'https://www.facebook.com',
+      'instagram': 'https://www.instagram.com',
+      'twitter': 'https://www.twitter.com',
+      'x': 'https://www.x.com',
+      'tiktok': 'https://www.tiktok.com',
+      'reddit': 'https://www.reddit.com',
+      'linkedin': 'https://www.linkedin.com',
+      'github': 'https://www.github.com',
+      'netflix': 'https://www.netflix.com',
+      'amazon': 'https://www.amazon.com',
+      'wikipedia': 'https://www.wikipedia.org',
+      'news': 'https://www.news.mn',
+      'weather': 'https://www.weather.com',
+      
+      // Монгол нэр
+      'ютүб': 'https://www.youtube.com',
+      'ютуб': 'https://www.youtube.com',
+      'гугл': 'https://www.google.com',
+      'гүүгл': 'https://www.google.com',
+      'фэйсбүүк': 'https://www.facebook.com',
+      'фэйсбүк': 'https://www.facebook.com',
+      'инстаграм': 'https://www.instagram.com',
+      'твиттер': 'https://www.twitter.com',
+      'тикток': 'https://www.tiktok.com',
+      'мэдээ': 'https://www.news.mn',
+      'цаг агаар': 'https://www.weather.com',
+    };
+
+    // 1️⃣ Танигдах түлхүүр үг хайна
+    let foundWebsite: string | null = null;
+    let foundKeyword: string | null = null;
+
+    for (const [keyword, url] of Object.entries(websiteKeywords)) {
+      if (lowerCmd.includes(keyword)) {
+        foundWebsite = url;
+        foundKeyword = keyword;
+        break;
+      }
+    }
+
+    // 2️⃣ Олдсон бол нээнэ
+    if (foundWebsite && foundKeyword) {
+      console.log('✅ Танигдсан:', foundKeyword, '→', foundWebsite);
+      setActiveDiv(foundKeyword);
+      window.open(foundWebsite, '_blank');
+      return;
+    }
+
+    // 3️⃣ Танигдахгүй бол сүүлийн үгийг ашиглана
+    const words = lowerCmd.split(/\s+/);
+    if (words.length > 0) {
+      const lastWord = words[words.length - 1];
+      
+      if (lastWord.includes('.')) {
+        const url = lastWord.startsWith('http') 
+          ? lastWord 
+          : `https://${lastWord}`;
+        console.log('🌐 Custom URL:', url);
+        window.open(url, '_blank');
+      } else {
+        const url = `https://www.${lastWord}.com`;
+        console.log('🔗 Автомат URL:', url);
+        setActiveDiv(lastWord);
+        window.open(url, '_blank');
+      }
+    }
+  };
+
+  return (
+    <main className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 p-6">
+      <div className="max-w-5xl mx-auto">
+        <h1 className="text-4xl font-bold text-center text-indigo-800 mb-8">
+          🎙️ Монгол дуут туслах - Вэбсайт нээгч
+        </h1>
+
+        {/* 🎤 Recorder */}
+        <div className="text-center mb-6">
+          <button
+            onClick={isRecording ? stopRecording : startRecording}
+            className={`px-10 py-4 rounded-full font-bold text-lg text-white shadow-lg transition ${
+              isRecording
+                ? 'bg-red-600 hover:bg-red-700 animate-pulse'
+                : 'bg-indigo-600 hover:bg-indigo-700'
+            }`}
+          >
+            {isRecording ? '⏹️ Бичлэгийг зогсоох' : '🎤 Дуу бичих'}
+          </button>
+          <p className="text-gray-600 mt-2 text-sm">
+            {isRecording
+              ? '🔴 Таних горим идэвхтэй...'
+              : 'Жишээ: "YouTube орох", "Гугл нээх", "Reddit руу орох"'}
+          </p>
+        </div>
+
+        {/* 📝 Сүүлд танигдсан команд */}
+        {command && (
+          <div className="bg-green-50 border-2 border-green-300 rounded-lg p-4 mb-6 text-center">
+            <p className="text-sm text-gray-600">Сүүлд танигдсан:</p>
+            <p className="text-xl font-bold text-green-800">"{command}"</p>
+          </div>
+        )}
+
+        {/* 🎧 TEXT AREA */}
+        <textarea
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+          placeholder="Энд бичээрэй эсвэл дуугаар хэлээрэй..."
+          rows={6}
+          className="w-full p-5 text-lg resize-y rounded-lg border-2 border-indigo-300 focus:border-indigo-600 outline-none shadow-md"
+        />
+
+        {/* 🔈 CONTROL PANEL */}
+        <div className="grid md:grid-cols-3 gap-6 mt-8 bg-white p-6 rounded-xl shadow-lg">
+          <div>
+            <label className="block font-semibold text-gray-700 mb-2">Дуу хоолой</label>
+            <select
+              value={selectedVoice?.name || ''}
+              onChange={(e) => {
+                const voice = voices.find(v => v.name === e.target.value);
+                setSelectedVoice(voice || null);
+              }}
+              className="w-full p-3 border rounded-lg"
+            >
+              <option value="">Анхны дуу хоолой</option>
+              {voices.map((voice) => (
+                <option key={voice.name} value={voice.name}>
+                  {voice.name} ({voice.lang}) {voice.default && '★'}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div>
+            <label className="block font-semibold text-gray-700 mb-2">Хурд: {rate}x</label>
+            <input
+              type="range"
+              min="0.5"
+              max="2"
+              step="0.1"
+              value={rate}
+              onChange={(e) => setRate(parseFloat(e.target.value))}
+              className="w-full"
+            />
+          </div>
+
+          <div>
+            <label className="block font-semibold text-gray-700 mb-2">Өндөр: {pitch}</label>
+            <input
+              type="range"
+              min="0"
+              max="2"
+              step="0.1"
+              value={pitch}
+              onChange={(e) => setPitch(parseFloat(e.target.value))}
+              className="w-full"
+            />
+          </div>
+        </div>
+
+        {/* 🗣️ TTS Buttons */}
+        <div className="text-center mt-10 space-x-6">
+          <button
+            onClick={speak}
+            disabled={isSpeaking}
+            className={`px-10 py-4 rounded-full text-white font-bold text-xl transition ${
+              isSpeaking
+                ? 'bg-gray-500 cursor-not-allowed'
+                : 'bg-green-600 hover:bg-green-700 shadow-lg'
+            }`}
+          >
+            {isSpeaking ? 'Ярьж байна...' : '🗣️ Унших'}
+          </button>
+
+          <button
+            onClick={stop}
+            className="px-10 py-4 rounded-full bg-red-600 hover:bg-red-700 text-white font-bold text-xl shadow-lg transition"
+          >
+            Зогсоох
+          </button>
+        </div>
+
+        {/* 🧩 ТАНИГДАХ ВЭБСАЙТУУД */}
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-12">
+          {['youtube', 'google', 'facebook', 'instagram', 'twitter', 'reddit', 'github', 'netflix'].map((item) => (
+            <div
+              key={item}
+              onClick={() => handleCommand(item)}
+              className={`p-4 rounded-xl shadow-md text-lg font-bold cursor-pointer transition transform hover:scale-105 ${
+                activeDiv === item
+                  ? 'bg-indigo-600 text-white'
+                  : 'bg-white hover:bg-indigo-100 text-indigo-600'
+              }`}
+            >
+              {item.charAt(0).toUpperCase() + item.slice(1)}
+            </div>
+          ))}
+        </div>
+
+        {/* 📖 ЗААВАР */}
+        <div className="mt-12 bg-white p-6 rounded-xl shadow-lg">
+          <h2 className="text-2xl font-bold text-indigo-800 mb-4">📖 Хэрхэн ашиглах вэ?</h2>
+          <ul className="space-y-2 text-gray-700">
+            <li>✅ <strong>"YouTube орох"</strong> → www.youtube.com</li>
+            <li>✅ <strong>"Гугл нээх"</strong> → www.google.com</li>
+            <li>✅ <strong>"Фэйсбүүк"</strong> → www.facebook.com</li>
+            <li>✅ <strong>"Reddit руу орох"</strong> → www.reddit.com</li>
+            <li>✅ <strong>"example.com"</strong> → example.com (шууд URL)</li>
+            <li>✅ Танигдахгүй үг → www.[таны_үг].com</li>
+          </ul>
+        </div>
+      </div>
+    </main>
+  );
+}

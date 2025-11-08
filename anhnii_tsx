@@ -1,0 +1,160 @@
+'use client';
+
+import { useState, useEffect } from 'react';
+
+export default function Home() {
+  const [text, setText] = useState('Сайн байна уу? Энэ бол Монгол хэлээр уншиж буй жишээ юм.');
+  const [voices, setVoices] = useState<SpeechSynthesisVoice[]>([]);
+  const [selectedVoice, setSelectedVoice] = useState<SpeechSynthesisVoice | null>(null);
+  const [rate, setRate] = useState(1);
+  const [pitch, setPitch] = useState(1);
+  const [isSpeaking, setIsSpeaking] = useState(false);
+
+  // Дуу хоолойнуудыг ачаалах
+  useEffect(() => {
+    const loadVoices = () => {
+      const availableVoices = window.speechSynthesis.getVoices();
+      setVoices(availableVoices);
+
+      // Монгол дуу хоолойг автоматаар сонгох
+      const mongolianVoice = availableVoices.find(v =>
+        v.lang.includes('mn') || v.name.toLowerCase().includes('mongolian')
+      );
+      if (mongolianVoice) setSelectedVoice(mongolianVoice);
+    };
+
+    loadVoices();
+    window.speechSynthesis.onvoiceschanged = loadVoices;
+
+    // Cleanup
+    return () => {
+      window.speechSynthesis.onvoiceschanged = null;
+    };
+  }, []);
+
+  const speak = () => {
+    if (!text.trim()) return;
+
+    window.speechSynthesis.cancel();
+
+    const utterance = new SpeechSynthesisUtterance(text);
+
+    if (selectedVoice) utterance.voice = selectedVoice;
+    utterance.rate = rate;
+    utterance.pitch = pitch;
+    utterance.lang = 'mn-MN';
+
+    utterance.onstart = () => setIsSpeaking(true);
+    utterance.onend = () => setIsSpeaking(false);
+    utterance.onerror = () => setIsSpeaking(false);
+
+    window.speechSynthesis.speak(utterance);
+  };
+
+  const stop = () => {
+    window.speechSynthesis.cancel();
+    setIsSpeaking(false);
+  };
+
+  return (
+    <main className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 p-6">
+      <div className="max-w-4xl mx-auto">
+        <h1 className="text-4xl font-bold text-center text-indigo-800 mb-8">
+          Монгол TTS – Текстээс Яриа
+        </h1>
+
+        <textarea
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+          placeholder="Энд Кирилл эсвэл Монгол бичгээр бичээрэй..."
+          rows={8}
+          className="w-full p-5 text-lg font-mongol resize-y rounded-lg border-2 border-indigo-300 focus:border-indigo-600 outline-none shadow-md"
+          style={{ fontFamily: "'Mongolian White', 'Noto Sans Mongolian', Arial, sans-serif" }}
+        />
+
+        <div className="grid md:grid-cols-3 gap-6 mt-8 bg-white p-6 rounded-xl shadow-lg">
+          {/* Дуу хоолой сонголт */}
+          <div>
+            <label className="block font-semibold text-gray-700 mb-2">Дуу хоолой</label>
+            <select
+              value={selectedVoice?.name || ''}
+              onChange={(e) => {
+                const voice = voices.find(v => v.name === e.target.value);
+                setSelectedVoice(voice || null);
+              }}
+              className="w-full p-3 border rounded-lg"
+            >
+              <option value="">Анхны дуу хоолой</option>
+              {voices.map((voice) => (
+                <option key={voice.name} value={voice.name}>
+                  {voice.name} ({voice.lang}) {voice.default && '★'}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          {/* Хурд */}
+          <div>
+            <label className="block font-semibold text-gray-700 mb-2">Хурд: {rate}x</label>
+            <input
+              type="range"
+              min="0.5"
+              max="2"
+              step="0.1"
+              value={rate}
+              onChange={(e) => setRate(parseFloat(e.target.value))}
+              className="w-full"
+            />
+          </div>
+
+          {/* Өндөр */}
+          <div>
+            <label className="block font-semibold text-gray-700 mb-2">Өндөр: {pitch}</label>
+            <input
+              type="range"
+              min="0"
+              max="2"
+              step="0.1"
+              value={pitch}
+              onChange={(e) => setPitch(parseFloat(e.target.value))}
+              className="w-full"
+            />
+          </div>
+        </div>
+
+        <div className="text-center mt-10 space-x-6">
+          <button
+            onClick={speak}
+            disabled={isSpeaking}
+            className={`px-10 py-4 rounded-full text-white font-bold text-xl transition ${
+              isSpeaking
+                ? 'bg-gray-500 cursor-not-allowed'
+                : 'bg-green-600 hover:bg-green-700 shadow-lg'
+            }`}
+          >
+            {isSpeaking ? 'Ярьж байна...' : 'Унших'}
+          </button>
+
+          <button
+            onClick={stop}
+            className="px-10 py-4 rounded-full bg-red-600 hover:bg-red-700 text-white font-bold text-xl shadow-lg transition"
+          >
+            Зогсоох
+          </button>
+        </div>
+
+        <details className="mt-12 bg-indigo-50 p-6 rounded-xl">
+          <summary className="cursor-pointer font-bold text-indigo-800 text-lg">
+            Заавар ба зөвлөгөө
+          </summary>
+          <ul className="mt-4 space-y-2 text-gray-700">
+            <li>Chrome, Edge дээр Монгол TTS автоматаар ирдэг (Windows 10+).</li>
+            <li>Монгол бичиг (ᠮᠣᠩᠭᠣᠯ) болон Кириллийг хоёуланг уншина.</li>
+            <li>Дуу хоолой олдохгүй бол: <code className="bg-gray-200 px-2">chrome://settings/content/speech</code> → Mongolian суулга.</li>
+            <li>macOS дээр System Settings → Accessibility → Spoken Content → Mongolian нэм.</li>
+          </ul>
+        </details>
+      </div>
+    </main>
+  );
+}
